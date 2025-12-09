@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle Venta - MSI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/nueva_venta" class="menu-item">
+                <i class="fas fa-cash-register"></i> Nueva Venta
+            </a>
+            <a href="/ventas" class="menu-item active">
+                <i class="fas fa-receipt"></i> Historial Ventas
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ session.usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Detalle de Venta #{{ venta[0] }}</h1>
+            <div class="header-actions">
+                <a href="/venta/{{ venta[0] }}/pdf" class="btn primary" target="_blank">
+                    <i class="fas fa-file-pdf"></i> Descargar PDF
+                </a>
+                <a href="/ventas" class="btn secondary">
+                    <i class="fas fa-arrow-left"></i> Volver a Ventas
+                </a>
+            </div>
+        </header>
+
+        <div class="form-grid">
+            <div class="form-section">
+                <h3>Información de la Venta</h3>
+                <div class="info-group">
+                    <label>Número de Venta:</label>
+                    <span>#{{ venta[0] }}</span>
+                </div>
+                <div class="info-group">
+                    <label>Cliente:</label>
+                    <span>{{ venta[1] }}</span>
+                </div>
+                <div class="info-group">
+                    <label>Fecha:</label>
+                    <span>{{ venta[2] }}</span>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Productos Vendidos</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detalle in detalles %}
+                        <tr>
+                            <td>{{ detalle[1] }}</td>
+                            <td>{{ detalle[0] }}</td>
+                            <td>${{ "%.2f"|format(detalle[2]) }}</td>
+                            <td>${{ "%.2f"|format(detalle[3]) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-section totales-section">
+                <h3>Resumen de Totales</h3>
+                <div class="totales-grid">
+                    <div class="total-item">
+                        <span class="total-label">Subtotal:</span>
+                        <span class="total-value">${{ "%.2f"|format(subtotal) }}</span>
+                    </div>
+                    <div class="total-item iva-item">
+                        <span class="total-label">IVA (16%):</span>
+                        <span class="total-value iva-value">${{ "%.2f"|format(iva) }}</span>
+                    </div>
+                    <hr style="margin: 15px 0; border: none; border-top: 2px solid #ecf0f1;">
+                    <div class="total-item total-final">
+                        <span class="total-label"><strong>TOTAL:</strong></span>
+                        <span class="total-value total-amount">${{ "%.2f"|format(total_con_iva) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .info-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .info-group label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .totales-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .totales-section h3 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+        }
+
+        .totales-grid {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .total-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 1.2em;
+        }
+
+        .total-label {
+            color: #2c3e50;
+        }
+
+        .total-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .iva-item .iva-value {
+            color: #3498db;
+        }
+
+        .total-final {
+            font-size: 1.8em;
+            padding-top: 15px;
+        }
+
+        .total-final .total-label {
+            color: #27ae60;
+        }
+
+        .total-final .total-amount {
+            color: #27ae60;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .total-item {
+                font-size: 1em;
+            }
+            .total-final {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</body>
+</html>

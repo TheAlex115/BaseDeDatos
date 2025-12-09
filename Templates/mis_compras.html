@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Compras - MSI PC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/catalogo" class="menu-item">
+                <i class="fas fa-shopping-bag"></i> Catálogo
+            </a>
+            <a href="/ver_carrito" class="menu-item">
+                <i class="fas fa-shopping-cart"></i> Mi Carrito
+            </a>
+            <a href="/mis_compras" class="menu-item active">
+                <i class="fas fa-receipt"></i> Mis Compras
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1><i class="fas fa-history"></i> Mi Historial de Compras</h1>
+            <div class="header-actions">
+                <a href="/catalogo" class="btn primary">
+                    <i class="fas fa-shopping-bag"></i> Seguir Comprando
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="compras-container">
+            {% if compras %}
+            <div class="compras-grid">
+                {% for compra in compras %}
+                <div class="compra-card">
+                    <div class="compra-header">
+                        <div class="compra-numero">
+                            <i class="fas fa-file-invoice"></i>
+                            <span>Compra #{{ compra[0] }}</span>
+                        </div>
+                        <div class="compra-estado">
+                            <span class="badge-completada">Completada</span>
+                        </div>
+                    </div>
+                    
+                    <div class="compra-info">
+                        <div class="info-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <div>
+                                <small>Fecha</small>
+                                <strong>{{ compra[1] }}</strong>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <small>Hora</small>
+                                <strong>{{ compra[4] }}</strong>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-credit-card"></i>
+                            <div>
+                                <small>Pago</small>
+                                <strong>{{ compra[3] }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="compra-total">
+                        <span>Total pagado</span>
+                        <strong>${{ "%.2f"|format(compra[2]) }}</strong>
+                    </div>
+                    
+                    <div class="compra-acciones">
+                        <a href="/mis_compras/{{ compra[0] }}" class="btn-compra primary">
+                            <i class="fas fa-eye"></i> Ver Compra
+                        </a>
+                        <a href="/mis_compras/{{ compra[0] }}/pdf" class="btn-compra secondary" target="_blank">
+                            <i class="fas fa-download"></i> Descargar PDF
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-shopping-basket fa-4x"></i>
+                <h3>Aún no has realizado compras</h3>
+                <p>Explora nuestro catálogo y encuentra los mejores productos de tecnología</p>
+                <a href="/catalogo" class="btn primary large">
+                    <i class="fas fa-shopping-bag"></i> Ir al Catálogo
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        .compras-container {
+            padding: 30px 40px;
+        }
+
+        .compras-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .compra-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .compra-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .compra-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .compra-numero {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .compra-numero i {
+            color: #667eea;
+            font-size: 1.3em;
+        }
+
+        .badge-completada {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .compra-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .info-item i {
+            font-size: 1.4em;
+            color: #667eea;
+        }
+
+        .info-item div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item small {
+            font-size: 0.75em;
+            color: #7f8c8d;
+            margin-bottom: 3px;
+        }
+
+        .info-item strong {
+            font-size: 0.95em;
+            color: #2c3e50;
+        }
+
+        .compra-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .compra-total span {
+            font-size: 1em;
+            font-weight: 500;
+        }
+
+        .compra-total strong {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .compra-acciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-compra {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95em;
+        }
+
+        .btn-compra.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-compra.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-compra.secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-compra.secondary:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .compras-container {
+                padding: 20px;
+            }
+
+            .compras-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .compra-info {
+                grid-template-columns: 1fr;
+            }
+
+            .compra-acciones {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        // Auto-hide flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.flash').forEach(f => {
+                f.style.transition = 'opacity 0.5s ease';
+                f.style.opacity = '0';
+                setTimeout(() => f.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

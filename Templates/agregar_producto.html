@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Producto - MSI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/productos" class="menu-item active">
+                <i class="fas fa-microchip"></i> Productos
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ session.usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Agregar Nuevo Producto</h1>
+            <div class="header-actions">
+                <a href="/productos" class="btn secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </header>
+
+        <form method="POST" class="form-grid">
+            <div class="form-section">
+                <h3>Información del Producto</h3>
+                
+                <div class="form-group">
+                    <label for="nombre">Nombre del Producto *</label>
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="marca">Marca *</label>
+                    <input type="text" id="marca" name="marca" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio *</label>
+                    <input type="number" id="precio" name="precio" step="0.01" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stock">Stock Inicial *</label>
+                    <input type="number" id="stock" name="stock" min="0" required>
+                </div>
+
+                <button type="submit" class="btn primary large">
+                    <i class="fas fa-save"></i> Guardar Producto
+                </button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

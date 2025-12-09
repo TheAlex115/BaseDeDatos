@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Producto - MSI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/productos" class="menu-item active">
+                <i class="fas fa-microchip"></i> Productos
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ session.usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Editar Producto</h1>
+            <div class="header-actions">
+                <a href="/productos" class="btn secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if producto %}
+        <form method="POST" class="form-grid">
+            <div class="form-section">
+                <h3>Información del Producto</h3>
+                
+                <div class="form-group">
+                    <label for="nombre">Nombre del Producto *</label>
+                    <input type="text" id="nombre" name="nombre" required 
+                           value="{{ producto[1] }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="marca">Marca *</label>
+                    <input type="text" id="marca" name="marca" required 
+                           value="{{ producto[2] }}">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria_id">Categoría *</label>
+                        <select id="categoria_id" name="categoria_id" required>
+                            {% for categoria in categorias %}
+                            <option value="{{ categoria[0] }}" 
+                                    {% if categoria[0] == producto[3] %}selected{% endif %}>
+                                {{ categoria[1] }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proveedor_id">Proveedor *</label>
+                        <select id="proveedor_id" name="proveedor_id" required>
+                            {% for proveedor in proveedores %}
+                            <option value="{{ proveedor[0] }}"
+                                    {% if proveedor[0] == producto[4] %}selected{% endif %}>
+                                {{ proveedor[1] }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Precios y Stock</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precio_compra">Precio de Compra *</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">$</span>
+                            <input type="number" id="precio_compra" name="precio_compra" 
+                                   step="0.01" min="0" required 
+                                   value="{{ producto[5] }}"
+                                   oninput="calcularMargen()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="precio_venta">Precio de Venta *</label>
+                        <div class="input-with-icon">
+                            <span class="input-icon">$</span>
+                            <input type="number" id="precio_venta" name="precio_venta" 
+                                   step="0.01" min="0" required 
+                                   value="{{ producto[6] }}"
+                                   oninput="calcularMargen()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="margen-info" id="margenInfo">
+                    <div class="margen-card">
+                        <i class="fas fa-chart-line"></i>
+                        <div class="margen-text">
+                            <strong>Utilidad por unidad:</strong>
+                            <span id="utilidad" class="utilidad-amount">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="margen-card">
+                        <i class="fas fa-percent"></i>
+                        <div class="margen-text">
+                            <strong>Margen de ganancia:</strong>
+                            <span id="margen" class="margen-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="stock">Stock Actual *</label>
+                    <input type="number" id="stock" name="stock" min="0" required 
+                           value="{{ producto[7] }}">
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn primary large">
+                        <i class="fas fa-save"></i> Guardar Cambios
+                    </button>
+                    <a href="/productos" class="btn secondary large">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+            </div>
+        </form>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-exclamation-triangle fa-3x"></i>
+            <h3>Producto no encontrado</h3>
+            <a href="/productos" class="btn primary">Volver a Productos</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <style>
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        .input-with-icon input {
+            padding-left: 35px;
+        }
+
+        .margen-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .margen-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .margen-card i {
+            font-size: 1.5em;
+            color: #3498db;
+        }
+
+        .margen-text {
+            flex: 1;
+        }
+
+        .margen-text strong {
+            display: block;
+            color: #2c3e50;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .utilidad-amount {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #27ae60;
+        }
+
+        .margen-percent {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #3498db;
+        }
+
+        .form-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .margen-info {
+                grid-template-columns: 1fr;
+            }
+            .form-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        function calcularMargen() {
+            const precioCompra = parseFloat(document.getElementById('precio_compra').value) || 0;
+            const precioVenta = parseFloat(document.getElementById('precio_venta').value) || 0;
+            
+            if (precioCompra > 0 && precioVenta > 0) {
+                const utilidad = precioVenta - precioCompra;
+                const margen = ((utilidad / precioCompra) * 100).toFixed(2);
+                
+                document.getElementById('utilidad').textContent = '$' + utilidad.toFixed(2);
+                document.getElementById('margen').textContent = margen + '%';
+                
+                // Cambiar color según el margen
+                const margenSpan = document.getElementById('margen');
+                if (margen < 20) {
+                    margenSpan.style.color = '#e74c3c';
+                } else if (margen < 40) {
+                    margenSpan.style.color = '#f39c12';
+                } else {
+                    margenSpan.style.color = '#27ae60';
+                }
+            }
+        }
+
+        // Calcular al cargar la página
+        window.onload = calcularMargen;
+    </script>
+</body>
+</html>

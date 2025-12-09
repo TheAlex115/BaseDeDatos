@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - MSI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/nueva_venta" class="menu-item">
+                <i class="fas fa-cash-register"></i> Nueva Venta
+            </a>
+            <a href="/ventas" class="menu-item">
+                <i class="fas fa-receipt"></i> Historial Ventas
+            </a>
+            <a href="/compras" class="menu-item">
+                <i class="fas fa-shopping-cart"></i> Compras
+            </a>
+            <a href="/productos" class="menu-item active">
+                <i class="fas fa-microchip"></i> Productos
+            </a>
+            <a href="/proveedores" class="menu-item">
+                <i class="fas fa-truck"></i> Proveedores
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ session.usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Gestión de Productos</h1>
+            <div class="header-actions">
+                <a href="/agregar_producto" class="btn primary">
+                    <i class="fas fa-plus"></i> Nuevo Producto
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Proveedor</th>
+                        <th>Precio Compra</th>
+                        <th>Precio Venta</th>
+                        <th>Utilidad</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td>{{ producto[0] }}</td>
+                        <td><strong>{{ producto[1] }}</strong></td>
+                        <td>{{ producto[2] }}</td>
+                        <td>{{ producto[6] or 'Sin proveedor' }}</td>
+                        <td class="precio-compra">${{ "%.2f"|format(producto[3]) }}</td>
+                        <td class="precio-venta">${{ "%.2f"|format(producto[4]) }}</td>
+                        <td class="utilidad">
+                            ${{ "%.2f"|format(producto[7]) }}
+                            <small>({{ "%.1f"|format((producto[7]/producto[3])*100) }}%)</small>
+                        </td>
+                        <td>
+                            <span class="stock-badge {% if producto[5] < 5 %}stock-bajo{% elif producto[5] < 15 %}stock-medio{% else %}stock-alto{% endif %}">
+                                {{ producto[5] }}
+                            </span>
+                        </td>
+                        <td class="acciones-cell">
+                            <button class="btn-icon" onclick="editarStock({{ producto[0] }}, {{ producto[5] }})" title="Editar Stock">
+                                <i class="fas fa-boxes"></i>
+                            </button>
+                            <a href="/editar_producto/{{ producto[0] }}" class="btn-icon" title="Editar Producto">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% if not productos %}
+            <div class="empty-state">
+                <i class="fas fa-microchip fa-3x"></i>
+                <h3>No hay productos registrados</h3>
+                <p>Comienza agregando tu primer producto</p>
+                <a href="/agregar_producto" class="btn primary">
+                    <i class="fas fa-plus"></i> Agregar Producto
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal para editar stock -->
+    <div id="stockModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Actualizar Stock</h2>
+            <div class="modal-body">
+                <label>Cantidad en stock:</label>
+                <input type="number" id="nuevoStock" min="0" class="modal-input">
+                <div class="modal-buttons">
+                    <button onclick="guardarStock()" class="btn primary">Guardar</button>
+                    <button onclick="cerrarModal()" class="btn secondary">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .precio-compra { color: #e74c3c; font-weight: 600; }
+        .precio-venta { color: #27ae60; font-weight: 600; }
+        .utilidad { 
+            color: #27ae60; 
+            font-weight: 600;
+        }
+        .utilidad small {
+            display: block;
+            color: #7f8c8d;
+            font-size: 0.8em;
+        }
+        
+        .stock-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .stock-bajo { background: #fee; color: #e74c3c; }
+        .stock-medio { background: #fff3cd; color: #f39c12; }
+        .stock-alto { background: #d4edda; color: #27ae60; }
+        
+        .acciones-cell {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .btn-icon {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .btn-icon:hover { background: #2980b9; }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover { color: #000; }
+        
+        .modal-body {
+            margin-top: 20px;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-size: 1.2em;
+            margin: 15px 0;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+        }
+    </style>
+
+    <script>
+        let productoIdActual = null;
+        const modal = document.getElementById('stockModal');
+        const span = document.getElementsByClassName('close')[0];
+        
+        function editarStock(productoId, stockActual) {
+            productoIdActual = productoId;
+            document.getElementById('nuevoStock').value = stockActual;
+            modal.style.display = 'block';
+        }
+        
+        function cerrarModal() {
+            modal.style.display = 'none';
+        }
+        
+        span.onclick = cerrarModal;
+        
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                cerrarModal();
+            }
+        }
+        
+        function guardarStock() {
+            const nuevoStock = document.getElementById('nuevoStock').value;
+            
+            fetch(`/actualizar_stock/${productoIdActual}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ stock: parseInt(nuevoStock) })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Stock actualizado correctamente');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error de conexión: ' + error);
+            });
+        }
+
+        // Auto-hide flash messages
+        setTimeout(() => {
+            const flashes = document.querySelectorAll('.flash');
+            flashes.forEach(flash => {
+                flash.style.transition = 'opacity 0.5s ease';
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

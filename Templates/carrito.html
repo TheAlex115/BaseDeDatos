@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Carrito - MSI PC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/catalogo" class="menu-item">
+                <i class="fas fa-shopping-bag"></i> Catálogo
+            </a>
+            <a href="/ver_carrito" class="menu-item active">
+                <i class="fas fa-shopping-cart"></i> Mi Carrito
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Mi Carrito de Compras</h1>
+            <div class="header-actions">
+                <a href="/catalogo" class="btn secondary">
+                    <i class="fas fa-arrow-left"></i> Seguir Comprando
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="carrito-container">
+            {% if carrito %}
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio Unitario</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in carrito %}
+                        <tr>
+                            <td><strong>{{ item.nombre }}</strong></td>
+                            <td>${{ "%.2f"|format(item.precio) }}</td>
+                            <td>{{ item.cantidad }}</td>
+                            <td class="subtotal-cell">${{ "%.2f"|format(item.precio * item.cantidad) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="carrito-acciones">
+                <div class="total-carrito">
+                    <h2>Resumen de Compra</h2>
+                    <div class="resumen-desglose">
+                        <div class="resumen-linea">
+                            <span>Subtotal:</span>
+                            <span>${{ "%.2f"|format(subtotal) }}</span>
+                        </div>
+                        <div class="resumen-linea">
+                            <span>IVA (16%):</span>
+                            <span class="iva-amount">${{ "%.2f"|format(iva) }}</span>
+                        </div>
+                        <hr style="margin: 15px 0; border: none; border-top: 2px solid #ecf0f1;">
+                        <div class="resumen-linea total-final">
+                            <span><strong>Total a Pagar:</strong></span>
+                            <span><strong>${{ "%.2f"|format(total) }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="botones-carrito">
+                    <form method="POST" action="/procesar_pago" style="display: inline-block; width: 100%;">
+                        <button type="submit" class="btn primary large">
+                            <i class="fas fa-credit-card"></i> Procesar Pago
+                        </button>
+                    </form>
+                    <a href="/vaciar_carrito" class="btn danger large" onclick="return confirm('¿Estás seguro de vaciar el carrito?')">
+                        <i class="fas fa-trash"></i> Vaciar Carrito
+                    </a>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-shopping-cart fa-3x"></i>
+                <h3>Tu carrito está vacío</h3>
+                <p>Agrega productos desde el catálogo para comenzar tu compra</p>
+                <a href="/catalogo" class="btn primary">
+                    <i class="fas fa-shopping-bag"></i> Ir al Catálogo
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        .carrito-container {
+            padding: 30px 40px;
+        }
+
+        .carrito-acciones {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+
+        .total-carrito {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .total-carrito h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .resumen-desglose {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .resumen-linea {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 1.1em;
+            color: #2c3e50;
+        }
+
+        .resumen-linea.total-final {
+            font-size: 1.5em;
+            color: #27ae60;
+            margin-top: 10px;
+        }
+
+        .iva-amount {
+            color: #3498db;
+            font-weight: 600;
+        }
+
+        .botones-carrito {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .subtotal-cell {
+            font-weight: 600;
+            color: #27ae60;
+        }
+
+        @media (max-width: 768px) {
+            .carrito-container {
+                padding: 20px;
+            }
+
+            .botones-carrito {
+                grid-template-columns: 1fr;
+            }
+
+            .resumen-linea.total-final {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</body>
+</html>

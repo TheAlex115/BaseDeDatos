@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSI - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item active">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/nueva_venta" class="menu-item">
+                <i class="fas fa-cash-register"></i> Nueva Venta
+            </a>
+            <a href="/ventas" class="menu-item">
+                <i class="fas fa-receipt"></i> Historial Ventas
+            </a>
+            <a href="/compras" class="menu-item">
+                <i class="fas fa-shopping-cart"></i> Compras
+            </a>
+            <a href="/productos" class="menu-item">
+                <i class="fas fa-microchip"></i> Productos
+            </a>
+            <a href="/proveedores" class="menu-item">
+                <i class="fas fa-truck"></i> Proveedores
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ usuario }}</span>
+                {% if rol %}
+                <small style="display: block; color: #95a5a6; margin-top: 5px;">{{ rol }}</small>
+                {% endif %}
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="header">
+            <h1>Dashboard MSI</h1>
+            <div class="header-actions">
+                <span class="welcome">Bienvenido, {{ usuario }}</span>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ total_productos }}</h3>
+                    <p>Productos Total</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon sales">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ ventas_hoy }}</h3>
+                    <p>Ventas Hoy</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon revenue">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>${{ "%.2f"|format(ingresos_hoy) }}</h3>
+                    <p>Ingresos Hoy</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ productos_bajo_stock }}</h3>
+                    <p>Stock Bajo</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2>Acciones Rápidas</h2>
+            <div class="action-buttons">
+                <a href="/nueva_venta" class="action-btn primary">
+                    <i class="fas fa-plus"></i>
+                    Nueva Venta
+                </a>
+                <a href="/productos" class="action-btn secondary">
+                    <i class="fas fa-boxes"></i>
+                    Gestionar Productos
+                </a>
+                <a href="/ventas" class="action-btn secondary">
+                    <i class="fas fa-history"></i>
+                    Ver Ventas
+                </a>
+                <a href="/compras" class="action-btn secondary">
+                    <i class="fas fa-shopping-cart"></i>
+                    Gestionar Compras
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Sales -->
+        <div class="recent-sales">
+            <h2>Ventas Recientes</h2>
+            {% if ultimas_ventas %}
+            <div class="sales-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venta in ultimas_ventas %}
+                        <tr>
+                            <td>#{{ venta[0] }}</td>
+                            <td>{{ venta[1] or 'Cliente General' }}</td>
+                            <td>{{ venta[2] }}</td>
+                            <td>${{ "%.2f"|format(venta[3]) }}</td>
+                            <td>
+                                <a href="/venta/{{ venta[0] }}" class="btn-sm">
+                                    <i class="fas fa-eye"></i> Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state-mini">
+                <p>No hay ventas registradas hoy</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        .empty-state-mini {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 12px;
+            color: #7f8c8d;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+    </style>
+
+    <script>
+        // Auto-hide flash messages
+        setTimeout(() => {
+            const flashes = document.querySelectorAll('.flash');
+            flashes.forEach(flash => {
+                flash.style.transition = 'opacity 0.5s ease';
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

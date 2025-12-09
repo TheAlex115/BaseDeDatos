@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proveedores - MSI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/nueva_venta" class="menu-item">
+                <i class="fas fa-cash-register"></i> Nueva Venta
+            </a>
+            <a href="/ventas" class="menu-item">
+                <i class="fas fa-receipt"></i> Historial Ventas
+            </a>
+            <a href="/compras" class="menu-item">
+                <i class="fas fa-shopping-cart"></i> Compras
+            </a>
+            <a href="/productos" class="menu-item">
+                <i class="fas fa-microchip"></i> Productos
+            </a>
+            <a href="/proveedores" class="menu-item active">
+                <i class="fas fa-truck"></i> Proveedores
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ session.usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Gestión de Proveedores</h1>
+            <div class="header-actions">
+                <a href="/agregar_proveedor" class="btn primary">
+                    <i class="fas fa-plus"></i> Nuevo Proveedor
+                </a>
+            </div>
+        </header>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Contacto</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for proveedor in proveedores %}
+                    <tr>
+                        <td>{{ proveedor[0] }}</td>
+                        <td>{{ proveedor[1] }}</td>
+                        <td>{{ proveedor[2] or 'N/A' }}</td>
+                        <td>{{ proveedor[3] or 'N/A' }}</td>
+                        <td>{{ proveedor[4] or 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% if not proveedores %}
+            <div class="empty-state">
+                <i class="fas fa-truck fa-3x"></i>
+                <h3>No hay proveedores registrados</h3>
+                <p>Comienza agregando tu primer proveedor</p>
+                <a href="/agregar_proveedor" class="btn primary">
+                    <i class="fas fa-plus"></i> Agregar Proveedor
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

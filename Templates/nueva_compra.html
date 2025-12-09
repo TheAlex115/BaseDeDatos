@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Compra - MSI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/dashboard" class="menu-item">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/nueva_venta" class="menu-item">
+                <i class="fas fa-cash-register"></i> Nueva Venta
+            </a>
+            <a href="/ventas" class="menu-item">
+                <i class="fas fa-receipt"></i> Historial Ventas
+            </a>
+            <a href="/productos" class="menu-item">
+                <i class="fas fa-microchip"></i> Productos
+            </a>
+            <a href="/compras" class="menu-item active">
+                <i class="fas fa-shopping-cart"></i> Compras
+            </a>
+            <a href="/proveedores" class="menu-item">
+                <i class="fas fa-truck"></i> Proveedores
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ session.usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1>Nueva Compra</h1>
+            <div class="header-actions">
+                <a href="/compras" class="btn secondary">
+                    <i class="fas fa-arrow-left"></i> Volver a Compras
+                </a>
+            </div>
+        </header>
+
+        <form method="POST" class="sale-form">
+            <div class="form-grid">
+                <div class="form-section">
+                    <h3>Información del Proveedor</h3>
+                    <div class="form-group">
+                        <label for="proveedor_id">Proveedor:</label>
+                        <select name="proveedor_id" id="proveedor_id" required>
+                            <option value="">Seleccionar proveedor...</option>
+                            {% for proveedor in proveedores %}
+                            <option value="{{ proveedor[0] }}">{{ proveedor[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion">Descripción:</label>
+                        <input type="text" name="descripcion" placeholder="Descripción de la compra...">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Productos de la Compra</h3>
+                    <div id="productos-container">
+                        <div class="producto-row">
+                            <div class="form-group">
+                                <label>Producto:</label>
+                                <select name="producto[]" class="producto-select" required onchange="obtenerPrecioCompra(this)">
+                                    <option value="">Seleccionar producto...</option>
+                                    {% for producto in productos %}
+                                    <option value="{{ producto[0] }}" data-precio-compra="0">
+                                        {{ producto[1] }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Cantidad:</label>
+                                <input type="number" name="cantidad[]" min="1" value="1" required class="cantidad-input" oninput="calcularSubtotalCompra(this)">
+                            </div>
+                            <div class="form-group">
+                                <label>Precio Unitario:</label>
+                                <input type="number" name="precio[]" step="0.01" min="0.01" placeholder="0.00" required class="precio-input" oninput="calcularSubtotalCompra(this)">
+                                <small class="precio-sugerido" style="display: block; color: #7f8c8d; margin-top: 5px;"></small>
+                            </div>
+                            <div class="form-group">
+                                <label>Subtotal:</label>
+                                <input type="text" class="subtotal-display" readonly>
+                            </div>
+                            <button type="button" class="btn danger remove-product" style="margin-top: 25px;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" id="add-product" class="btn secondary">
+                        <i class="fas fa-plus"></i> Agregar Producto
+                    </button>
+                </div>
+
+                <div class="form-section total-section-compra">
+                    <h3>Resumen de la Compra</h3>
+                    <div class="total-desglose">
+                        <div class="desglose-linea">
+                            <span>Subtotal:</span>
+                            <span id="subtotal-compra">$0.00</span>
+                        </div>
+                        <div class="desglose-linea iva-linea">
+                            <span>IVA (16%):</span>
+                            <span id="iva-compra">$0.00</span>
+                        </div>
+                        <hr style="margin: 15px 0; border: none; border-top: 2px solid #ecf0f1;">
+                        <div class="desglose-linea total-linea">
+                            <span><strong>TOTAL:</strong></span>
+                            <span id="total-compra">$0.00</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn primary large" style="margin-top: 20px;">
+                        <i class="fas fa-check"></i> Registrar Compra
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <style>
+        .total-section-compra {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .total-section-compra h3 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+        }
+
+        .total-desglose {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .desglose-linea {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 1.3em;
+            color: #2c3e50;
+        }
+
+        .iva-linea {
+            color: #3498db;
+        }
+
+        .iva-linea span {
+            color: #3498db;
+            font-weight: 600;
+        }
+
+        .total-linea {
+            font-size: 1.8em;
+            color: #e74c3c;
+            padding-top: 10px;
+        }
+
+        .total-linea span {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+    </style>
+
+    <script>
+        // Datos de productos con precios
+        const productosData = {
+            {% for producto in productos %}
+            {{ producto[0] }}: {
+                nombre: "{{ producto[1] }}"
+            },
+            {% endfor %}
+        };
+
+        async function obtenerPrecioCompra(select) {
+            const row = select.closest('.producto-row');
+            const precioInput = row.querySelector('.precio-input');
+            const precioSugerido = row.querySelector('.precio-sugerido');
+            const productoId = select.value;
+            
+            if (!productoId) {
+                precioInput.value = '';
+                precioSugerido.textContent = '';
+                return;
+            }
+            
+            try {
+                // Obtener precio_compra actual del producto
+                const response = await fetch(`/api/producto/${productoId}/precio_compra`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.precio_compra > 0) {
+                        precioInput.value = data.precio_compra;
+                        precioSugerido.textContent = `Precio anterior: $${data.precio_compra.toFixed(2)}`;
+                        calcularSubtotalCompra(precioInput);
+                    } else {
+                        precioSugerido.textContent = 'Sin precio anterior';
+                    }
+                }
+            } catch (error) {
+                console.error('Error al obtener precio:', error);
+                precioSugerido.textContent = 'Ingrese precio manualmente';
+            }
+        }
+
+        function calcularSubtotalCompra(element) {
+            const row = element.closest('.producto-row');
+            const cantidad = parseFloat(row.querySelector('.cantidad-input').value) || 0;
+            const precio = parseFloat(row.querySelector('.precio-input').value) || 0;
+            const subtotal = cantidad * precio;
+            
+            row.querySelector('.subtotal-display').value = '$' + subtotal.toFixed(2);
+            calcularTotalCompra();
+            return subtotal;
+        }
+
+        function calcularTotalCompra() {
+            let subtotal = 0;
+            document.querySelectorAll('.producto-row').forEach(row => {
+                const cantidad = parseFloat(row.querySelector('.cantidad-input').value) || 0;
+                const precio = parseFloat(row.querySelector('.precio-input').value) || 0;
+                subtotal += cantidad * precio;
+            });
+            
+            // Calcular IVA (16%)
+            const iva = subtotal * 0.16;
+            const total = subtotal + iva;
+            
+            // Actualizar displays
+            document.getElementById('subtotal-compra').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('iva-compra').textContent = '$' + iva.toFixed(2);
+            document.getElementById('total-compra').textContent = '$' + total.toFixed(2);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Agregar nuevo producto
+            document.getElementById('add-product').addEventListener('click', function() {
+                const container = document.getElementById('productos-container');
+                const firstRow = container.querySelector('.producto-row');
+                const newRow = firstRow.cloneNode(true);
+                
+                // Limpiar valores
+                newRow.querySelector('.producto-select').selectedIndex = 0;
+                newRow.querySelector('.cantidad-input').value = 1;
+                newRow.querySelector('.precio-input').value = '';
+                newRow.querySelector('.subtotal-display').value = '';
+                newRow.querySelector('.precio-sugerido').textContent = '';
+                
+                container.appendChild(newRow);
+                calcularTotalCompra();
+            });
+
+            // Eliminar producto
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-product') || e.target.closest('.remove-product')) {
+                    if (document.querySelectorAll('.producto-row').length > 1) {
+                        const button = e.target.classList.contains('remove-product') ? e.target : e.target.closest('.remove-product');
+                        button.closest('.producto-row').remove();
+                        calcularTotalCompra();
+                    }
+                }
+            });
+
+            // Inicializar cálculos
+            calcularTotalCompra();
+        });
+    </script>
+</body>
+</html>

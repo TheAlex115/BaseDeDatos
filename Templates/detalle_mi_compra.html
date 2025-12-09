@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Compra - MSI PC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>🖥️ MSI PC</h2>
+        </div>
+        <nav class="menu">
+            <a href="/catalogo" class="menu-item">
+                <i class="fas fa-shopping-bag"></i> Catálogo
+            </a>
+            <a href="/ver_carrito" class="menu-item">
+                <i class="fas fa-shopping-cart"></i> Mi Carrito
+            </a>
+            <a href="/mis_compras" class="menu-item active">
+                <i class="fas fa-receipt"></i> Mis Compras
+            </a>
+        </nav>
+        <div class="user-panel">
+            <div class="user-info">
+                <i class="fas fa-user"></i>
+                <span>{{ usuario }}</span>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1><i class="fas fa-file-invoice"></i> Detalle de Compra #{{ compra[0] }}</h1>
+            <div class="header-actions">
+                <a href="/mis_compras/{{ compra[0] }}/pdf" class="btn primary" target="_blank">
+                    <i class="fas fa-download"></i> Descargar PDF
+                </a>
+                <a href="/mis_compras" class="btn secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="detalle-container">
+            <!-- Información de la compra -->
+            <div class="info-section">
+                <h3><i class="fas fa-info-circle"></i> Información de la Compra</h3>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <i class="fas fa-hashtag"></i>
+                        <div>
+                            <small>Número de Compra</small>
+                            <strong>#{{ compra[0] }}</strong>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div>
+                            <small>Fecha de Compra</small>
+                            <strong>{{ compra[1] }}</strong>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <small>Hora</small>
+                            <strong>{{ compra[4] }}</strong>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <i class="fas fa-credit-card"></i>
+                        <div>
+                            <small>Método de Pago</small>
+                            <strong>{{ compra[3] }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Productos comprados -->
+            <div class="productos-section">
+                <h3><i class="fas fa-box-open"></i> Productos Comprados</h3>
+                <div class="productos-grid">
+                    {% for detalle in detalles %}
+                    <div class="producto-detalle-card">
+                        <div class="producto-imagen-mini">
+                            {% if detalle[5] %}
+                                <img src="{{ url_for('static', filename='images/' + detalle[5]) }}" 
+                                     alt="{{ detalle[1] }}"
+                                     onerror="this.src='https://via.placeholder.com/100x100/95a5a6/ffffff?text=Sin+Imagen'">
+                            {% else %}
+                                <img src="https://via.placeholder.com/100x100/95a5a6/ffffff?text=Sin+Imagen" 
+                                     alt="{{ detalle[1] }}">
+                            {% endif %}
+                        </div>
+                        <div class="producto-info-detalle">
+                            <h4>{{ detalle[1] }}</h4>
+                            <p class="marca-detalle">
+                                <i class="fas fa-tag"></i> {{ detalle[2] }}
+                            </p>
+                            <div class="producto-datos">
+                                <div class="dato-item">
+                                    <span class="dato-label">Cantidad:</span>
+                                    <span class="dato-valor">{{ detalle[0] }} unidad(es)</span>
+                                </div>
+                                <div class="dato-item">
+                                    <span class="dato-label">Precio Unit.:</span>
+                                    <span class="dato-valor">${{ "%.2f"|format(detalle[3]) }}</span>
+                                </div>
+                                <div class="dato-item subtotal-item">
+                                    <span class="dato-label">Subtotal:</span>
+                                    <span class="dato-valor-destacado">${{ "%.2f"|format(detalle[4]) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Resumen de totales -->
+            <div class="totales-section">
+                <h3><i class="fas fa-calculator"></i> Resumen de Pago</h3>
+                <div class="totales-card">
+                    <div class="total-linea">
+                        <span>Subtotal:</span>
+                        <span>${{ "%.2f"|format(subtotal) }}</span>
+                    </div>
+                    <div class="total-linea iva-linea">
+                        <span>IVA (16%):</span>
+                        <span>${{ "%.2f"|format(iva) }}</span>
+                    </div>
+                    <hr class="total-separador">
+                    <div class="total-linea total-final">
+                        <span><strong>TOTAL PAGADO:</strong></span>
+                        <span><strong>${{ "%.2f"|format(total_con_iva) }}</strong></span>
+                    </div>
+                    
+                    <div class="descarga-rapida">
+                        <a href="/mis_compras/{{ compra[0] }}/pdf" class="btn-descarga-rapida" target="_blank">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>Descargar Comprobante PDF</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .detalle-container {
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .info-section, .productos-section, .totales-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .info-section h3, .productos-section h3, .totales-section h3 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .info-section h3 i, .productos-section h3 i, .totales-section h3 i {
+            color: #667eea;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-card i {
+            font-size: 2em;
+            color: #667eea;
+        }
+
+        .info-card div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-card small {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .info-card strong {
+            font-size: 1.1em;
+            color: #2c3e50;
+        }
+
+        .productos-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .producto-detalle-card {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .producto-detalle-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+        }
+
+        .producto-imagen-mini {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .producto-imagen-mini img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .producto-info-detalle {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .producto-info-detalle h4 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 1.2em;
+        }
+
+        .marca-detalle {
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin: 0;
+        }
+
+        .marca-detalle i {
+            color: #667eea;
+        }
+
+        .producto-datos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .dato-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .dato-label {
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+
+        .dato-valor {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .subtotal-item .dato-valor-destacado {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #27ae60;
+        }
+
+        .totales-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .total-linea {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 1.2em;
+        }
+
+        .iva-linea {
+            opacity: 0.9;
+        }
+
+        .total-separador {
+            border: none;
+            border-top: 2px solid rgba(255,255,255,0.3);
+            margin: 15px 0;
+        }
+
+        .total-final {
+            font-size: 1.8em;
+            padding-top: 15px;
+        }
+
+        .descarga-rapida {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-descarga-rapida {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 16px;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-descarga-rapida:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-descarga-rapida i {
+            font-size: 1.3em;
+        }
+
+        @media (max-width: 768px) {
+            .detalle-container {
+                padding: 20px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .producto-detalle-card {
+                flex-direction: column;
+            }
+
+            .producto-imagen-mini {
+                width: 100%;
+                height: 200px;
+            }
+
+            .total-linea {
+                font-size: 1em;
+            }
+
+            .total-final {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+
+    <script>
+        // Auto-hide flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.flash').forEach(f => {
+                f.style.transition = 'opacity 0.5s ease';
+                f.style.opacity = '0';
+                setTimeout(() => f.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
